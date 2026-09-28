@@ -27,32 +27,32 @@ class LandingPageController extends Controller
         $siteConfig = SiteConfig::firstOrCreate([
             'id' => 1
         ], [
-            'site_name' => 'PrintHub',
+            'site_name' => 'FourPlusOne',
             'whatsapp_number' => '628123456789',
-            'email' => 'info@printhub.com',
-            'address' => 'Jl. Percetakan Indah No. 45, Jakarta Selatan',
+            'email' => 'info@fourplusone.com',
+            'address' => 'Jakarta, Indonesia',
             'facebook_url' => 'https://facebook.com',
             'instagram_url' => 'https://instagram.com',
             'twitter_url' => 'https://twitter.com',
-            'primary_color' => '#881337',
+            'primary_color' => '#059669',
             'secondary_color' => '#0F172A',
-            'accent_color' => '#F59E0B',
+            'accent_color' => '#10B981',
             'background_color' => '#F8FAFC',
             'contact_title' => 'Kirimkan Pesan atau Konsultasi Gratis',
-            'contact_subtitle' => 'Punya pertanyaan mengenai bahan, ukuran cetakan, atau ingin mendiskusikan pesanan khusus (custom)? Isi formulir, tim ahli kami akan segera menghubungi Anda.',
+            'contact_subtitle' => 'Punya pertanyaan seputar layanan kami, atau ingin mendiskusikan kebutuhan proyek Anda? Isi formulir, tim kami akan segera menghubungi Anda.',
             'news_title' => 'Berita & Informasi Terkini',
-            'news_subtitle' => 'Ikuti perkembangan terbaru mengenai layanan, promo, dan tips seputar percetakan digital kami.',
+            'news_subtitle' => 'Ikuti perkembangan terbaru mengenai layanan, inovasi, dan tips seputar industri kami.',
             'activities_title' => 'Aktifitas & Dokumentasi',
-            'activities_subtitle' => 'Dokumentasi portofolio kerja, kesibukan tim cetak, serta event penting yang kami hadiri.',
-            'services_title' => 'Solusi Percetakan Cetak Custom Lengkap',
-            'services_subtitle' => 'Kami siap mencetak berbagai produk kebutuhan branding, promosi, dan bisnis Anda dengan mesin berteknologi canggih.',
-            'portfolio_title' => 'Hasil Cetakan Terbaik Kami',
-            'portfolio_subtitle' => 'Berikut adalah beberapa galeri foto produk cetakan yang telah diselesaikan untuk klien-klien kami yang puas.',
-            'order_steps_title' => 'Cara Pemesanan Sangat Mudah',
-            'order_steps_subtitle' => 'Cukup selesaikan 4 langkah mudah berikut untuk mewujudkan ide Anda dalam hasil cetak siap pakai.',
-            'testimonials_title' => 'Apa Kata Pelanggan Setia Kami',
-            'testimonials_subtitle' => 'Kelegaan dan kepuasan pelanggan adalah komitmen utama kami. Simak penilaian langsung mereka.',
-            'footer_description' => 'Menyediakan layanan cetak banner, stiker kemasan, brosur, kartu nama, dan aneka merchandise digital berkualitas tinggi dengan pengerjaan kilat.',
+            'activities_subtitle' => 'Dokumentasi portofolio kerja, aktivitas tim, serta event penting yang kami hadiri.',
+            'services_title' => 'Solusi Profesional & Layanan Terintegrasi',
+            'services_subtitle' => 'Kami siap menghadirkan berbagai solusi terbaik untuk kebutuhan branding, pengembangan bisnis, dan transformasi digital Anda.',
+            'portfolio_title' => 'Portofolio Proyek Unggulan',
+            'portfolio_subtitle' => 'Berikut adalah beberapa showcase proyek dan solusi terbaik yang telah diselesaikan untuk klien-klien kami yang puas.',
+            'order_steps_title' => 'Alur Kerja Mudah & Terstruktur',
+            'order_steps_subtitle' => 'Cukup selesaikan 4 langkah mudah berikut untuk mewujudkan proyek dan kebutuhan bisnis Anda.',
+            'testimonials_title' => 'Apa Kata Klien & Mitra Kami',
+            'testimonials_subtitle' => 'Kepercayaan dan kepuasan klien adalah komitmen utama kami. Simak penilaian langsung mereka.',
+            'footer_description' => 'Menyediakan layanan profesional dan solusi digital berkualitas tinggi untuk mendukung pertumbuhan bisnis Anda.',
             'about_title' => 'Innovation meets precision.',
             'about_subtitle' => 'Welcome to Fourplusone. We are a premier IT Software House dedicated to bridging the gap between complex business needs and elegant digital experiences',
             'service_premium_title' => 'Services We Provide',
@@ -63,7 +63,7 @@ class LandingPageController extends Controller
             'branches_title' => 'Temukan Cabang Terdekat Kami',
             'branches_subtitle' => 'Kunjungi gerai fisik kami untuk berkonsultasi langsung atau mengambil pesanan Anda.',
             'clients_title' => 'Klien Kami',
-            'clients_subtitle' => 'Telah dipercaya oleh berbagai perusahaan dan institusi di Indonesia untuk solusi percetakan berkualitas.',
+            'clients_subtitle' => 'Telah dipercaya oleh berbagai perusahaan dan institusi di Indonesia untuk solusi bisnis berkualitas.',
         ]);
 
         // Programmatic default filler for existing records
@@ -84,8 +84,12 @@ class LandingPageController extends Controller
             $siteConfig->clients_title = 'Klien Kami';
             $configUpdated = true;
         }
-        if (empty($siteConfig->clients_subtitle)) {
-            $siteConfig->clients_subtitle = 'Telah dipercaya oleh berbagai perusahaan dan institusi di Indonesia untuk solusi percetakan berkualitas.';
+        if (empty($siteConfig->clients_subtitle) || str_contains($siteConfig->clients_subtitle, 'percetakan')) {
+            $siteConfig->clients_subtitle = 'Telah dipercaya oleh berbagai perusahaan dan institusi di Indonesia untuk solusi bisnis berkualitas.';
+            $configUpdated = true;
+        }
+        if (str_contains($siteConfig->contact_subtitle ?? '', 'bahan, ukuran cetakan')) {
+            $siteConfig->contact_subtitle = 'Punya pertanyaan seputar layanan kami, atau ingin mendiskusikan kebutuhan proyek Anda? Isi formulir, tim kami akan segera menghubungi Anda.';
             $configUpdated = true;
         }
         if ($configUpdated) {
@@ -95,11 +99,11 @@ class LandingPageController extends Controller
         $heroSection = HeroSection::firstOrCreate([
             'id' => 1
         ], [
-            'badge' => 'Percetakan Digital',
-            'title' => 'Wujudkan Ide Anda Dalam Cetakan',
-            'subtitle' => 'Temukan solusi percetakan digital berkualitas terbaik untuk spanduk, brosur, stiker, dan kemasan Anda.',
-            'primary_btn_text' => 'Pesan Sekarang',
-            'primary_btn_url' => '#order',
+            'badge' => 'Solusi Terpercaya',
+            'title' => 'Wujudkan Solusi Terbaik Untuk Bisnis Anda',
+            'subtitle' => 'Temukan solusi profesional dan terintegrasi berkualitas tinggi untuk mendukung pertumbuhan bisnis Anda.',
+            'primary_btn_text' => 'Mulai Proyek',
+            'primary_btn_url' => 'whatsapp',
             'secondary_btn_text' => 'Layanan Kami',
             'secondary_btn_url' => '#services',
         ]);
@@ -107,11 +111,11 @@ class LandingPageController extends Controller
         $heroBackground = HeroBackground::firstOrCreate([
             'id' => 1
         ], [
-            'badge' => 'Bisnis Digital',
-            'title' => 'Wujudkan Ide Anda Dalam Cetakan',
-            'subtitle' => 'Temukan solusi percetakan digital berkualitas terbaik untuk spanduk, brosur, stiker, dan kemasan Anda.',
-            'primary_btn_text' => 'Pesan Sekarang',
-            'primary_btn_url' => '#order',
+            'badge' => 'Solusi Digital',
+            'title' => 'Wujudkan Solusi Terbaik Untuk Bisnis Anda',
+            'subtitle' => 'Temukan solusi profesional dan terintegrasi berkualitas tinggi untuk mendukung pertumbuhan bisnis Anda.',
+            'primary_btn_text' => 'Mulai Proyek',
+            'primary_btn_url' => 'whatsapp',
             'secondary_btn_text' => 'Layanan Kami',
             'secondary_btn_url' => '#services',
         ]);
@@ -119,11 +123,11 @@ class LandingPageController extends Controller
         $heroCarousel = HeroCarousel::firstOrCreate([
             'id' => 1
         ], [
-            'badge' => 'Promo Unggulan',
-            'title' => 'Wujudkan Ide Anda Dalam Cetakan',
-            'subtitle' => 'Temukan solusi percetakan digital berkualitas terbaik untuk spanduk, brosur, stiker, dan kemasan Anda.',
-            'primary_btn_text' => 'Pesan Sekarang',
-            'primary_btn_url' => '#order',
+            'badge' => 'Inovasi Digital',
+            'title' => 'Wujudkan Solusi Terbaik Untuk Bisnis Anda',
+            'subtitle' => 'Temukan solusi profesional dan terintegrasi berkualitas tinggi untuk mendukung pertumbuhan bisnis Anda.',
+            'primary_btn_text' => 'Mulai Proyek',
+            'primary_btn_url' => 'whatsapp',
             'secondary_btn_text' => 'Layanan Kami',
             'secondary_btn_url' => '#services',
             'carousel_images' => [],
@@ -133,28 +137,28 @@ class LandingPageController extends Controller
             'id' => 1
         ], [
             'title' => 'Mengapa Memilih Kami?',
-            'subtitle' => 'Prioritas utama kami adalah memberikan hasil cetak dengan kualitas premium, pengerjaan cepat, dan pelayanan terbaik untuk Anda.',
+            'subtitle' => 'Prioritas utama kami adalah memberikan hasil dengan kualitas premium, pengerjaan cepat & tepat, serta pelayanan terbaik untuk Anda.',
             'features' => [
-                'Kualitas cetak tajam & presisi',
-                'Tim desainer profesional',
+                'Kualitas hasil berstandar tinggi',
+                'Tim ahli & berpengalaman',
                 'Pengerjaan cepat & tepat waktu',
-                'Harga terjangkau & kompetitif',
+                'Solusi terpercaya & kompetitif',
             ],
         ]);
 
         $ctaSection = CtaSection::firstOrCreate([
             'id' => 1
         ], [
-            'title' => 'Siap Mencetak Ide Anda?',
-            'subtitle' => 'Yuk, mulai konsultasi gratis dengan tim ahli kami untuk mendapatkan hasil terbaik untuk bisnismu!',
-            'btn_text' => 'Pesan Sekarang',
+            'title' => 'Siap Memulai Proyek Anda?',
+            'subtitle' => 'Yuk, mulai konsultasi gratis dengan tim ahli kami untuk mendapatkan solusi terbaik bagi kebutuhan bisnismu!',
+            'btn_text' => 'Mulai Proyek',
             'btn_url' => 'whatsapp',
         ]);
 
         // If Statistics are empty, seed some default records
         if (Statistic::count() === 0) {
             Statistic::create(['value' => '500+', 'label' => 'Klien Puas', 'sort_order' => 1]);
-            Statistic::create(['value' => '10,000+', 'label' => 'Produk Terkirim', 'sort_order' => 2]);
+            Statistic::create(['value' => '10,000+', 'label' => 'Proyek Selesai', 'sort_order' => 2]);
             Statistic::create(['value' => '5 Tahun', 'label' => 'Pengalaman', 'sort_order' => 3]);
             Statistic::create(['value' => '4.9/5', 'label' => 'Rating Klien', 'sort_order' => 4]);
         }
@@ -162,49 +166,31 @@ class LandingPageController extends Controller
         // If Services are empty, seed some default records
         if (Service::count() === 0) {
             Service::create([
-                'title' => 'Spanduk & Banner',
-                'description' => 'Cetak spanduk berkualitas tinggi dengan warna tajam untuk kebutuhan promosi bisnis Anda.',
-                'icon' => 'printer',
+                'title' => 'Website & App Development',
+                'description' => 'Solusi pembuatan website profil perusahaan, aplikasi web, dan landing page modern berperforma tinggi.',
+                'icon' => 'globe',
                 'sort_order' => 1
             ]);
             Service::create([
-                'title' => 'Stiker & Label',
-                'description' => 'Stiker kemasan produk, label pengiriman, cutting stiker vinyl tahan air berkualitas tinggi.',
-                'icon' => 'tag',
+                'title' => 'UI/UX & Branding',
+                'description' => 'Desain identitas visual, antarmuka pengguna elegan, dan pengalaman digital yang mengesankan.',
+                'icon' => 'layout',
                 'sort_order' => 2
             ]);
             Service::create([
-                'title' => 'Brosur & Flyer',
-                'description' => 'Media promosi lipat dua, lipat tiga, brosur pamflet dengan kertas art paper mengkilap.',
-                'icon' => 'file-text',
+                'title' => 'Custom Dashboards & ERP',
+                'description' => 'Pengembangan sistem manajemen data, CRM, dan sistem otomasi bisnis terintegrasi.',
+                'icon' => 'cpu',
                 'sort_order' => 3
-            ]);
-            Service::create([
-                'title' => 'ID Card & Kartu Nama',
-                'description' => 'Cetak kartu nama instan, id card karyawan PVC tebal berkualitas premium.',
-                'icon' => 'credit-card',
-                'sort_order' => 4
-            ]);
-            Service::create([
-                'title' => 'Kemasan & Packaging',
-                'description' => 'Dus makanan, paper bag cetak custom untuk meningkatkan branding produk Anda.',
-                'icon' => 'package',
-                'sort_order' => 5
-            ]);
-            Service::create([
-                'title' => 'Merchandise & Souvenir',
-                'description' => 'Cetak mug, gantungan kunci, kipas, pulpen custom logo perusahaan Anda.',
-                'icon' => 'gift',
-                'sort_order' => 6
             ]);
         }
 
         // If Order Steps are empty, seed default records
         if (OrderStep::count() === 0) {
-            OrderStep::create(['step_number' => 1, 'title' => 'Konsultasi', 'description' => 'Hubungi kami via WhatsApp untuk konsultasi bahan, ukuran, dan jumlah cetak.', 'icon' => 'message-square', 'sort_order' => 1]);
-            OrderStep::create(['step_number' => 2, 'title' => 'Desain', 'description' => 'Kirim file desain Anda atau gunakan jasa tim desainer kami untuk hasil maksimal.', 'icon' => 'edit', 'sort_order' => 2]);
-            OrderStep::create(['step_number' => 3, 'title' => 'Cetak', 'description' => 'Proses cetak cepat menggunakan mesin digital printing berteknologi modern.', 'icon' => 'printer', 'sort_order' => 3]);
-            OrderStep::create(['step_number' => 4, 'title' => 'Selesai', 'description' => 'Hasil cetakan siap diambil atau dikirim langsung ke alamat Anda dengan aman.', 'icon' => 'check', 'sort_order' => 4]);
+            OrderStep::create(['step_number' => 1, 'title' => 'Konsultasi', 'description' => 'Hubungi kami via WhatsApp atau form kontak untuk mendiskusikan kebutuhan dan spesifikasi proyek Anda.', 'icon' => 'message-square', 'sort_order' => 1]);
+            OrderStep::create(['step_number' => 2, 'title' => 'Perencanaan & Desain', 'description' => 'Kirim brief kebutuhan atau diskusikan konsep bersama tim ahli kami untuk rencana terbaik.', 'icon' => 'edit', 'sort_order' => 2]);
+            OrderStep::create(['step_number' => 3, 'title' => 'Pengerjaan Proyek', 'description' => 'Proses pengerjaan dilakukan secara profesional dengan standar mutu tinggi dan pengawasan berkala.', 'icon' => 'briefcase', 'sort_order' => 3]);
+            OrderStep::create(['step_number' => 4, 'title' => 'Selesai & Serah Terima', 'description' => 'Hasil proyek siap diserahkan dan diimplementasikan sesuai kebutuhan bisnis Anda.', 'icon' => 'check', 'sort_order' => 4]);
         }
 
         // If Testimonials are empty, seed default records
