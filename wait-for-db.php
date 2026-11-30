@@ -5,19 +5,22 @@ $user = getenv('DB_USERNAME') ?: 'root';
 $pass = getenv('DB_PASSWORD') ?: '';
 $db   = getenv('DB_DATABASE') ?: 'forge';
 
-echo "Waiting for database connection to $host:$port...\n";
-for ($i = 0; $i < 30; $i++) {
+echo "Waiting for database connection to $host:$port (Database: $db, User: $user)...\n";
+$maxRetries = 60; // Wait up to 2 minutes (MySQL initialization can take time on 1GB VPS)
+
+for ($i = 1; $i <= $maxRetries; $i++) {
     try {
         $pdo = new PDO("mysql:host=$host;port=$port;dbname=$db", $user, $pass, [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_TIMEOUT => 2
+            PDO::ATTR_TIMEOUT => 3
         ]);
-        echo "Database connection established!\n";
+        echo "Database connection established successfully!\n";
         exit(0);
     } catch (PDOException $e) {
-        echo "Database connection failed. Retrying in 2 seconds...\n";
+        echo "[$i/$maxRetries] Connection failed: " . $e->getMessage() . "\n";
         sleep(2);
     }
 }
-echo "Database connection timeout!\n";
+
+echo "Database connection timeout after $maxRetries attempts!\n";
 exit(1);
