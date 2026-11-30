@@ -40,7 +40,8 @@ Sebelum memulai, pastikan:
    - Pilih Repository backend Anda (`BE LP`).
    - Pilih Branch utama (misalnya: `main` atau `master`).
 3. Pada tab **Build**:
-   - Ubah Build Method menjadi **Nixpacks** (Easypanel akan otomatis mendeteksi konfigurasi Laravel secara pintar).
+   - Pilih Build Method: **Dockerfile** (Proyek ini sudah dilengkapi `Dockerfile` multi-stage yang otomatis mengompilasi Vite dan menyiapkan seluruh ekstensi PHP & Filament tanpa bloating).
+   *(Catatan: Anda juga bisa menggunakan Nixpacks jika tidak ingin menggunakan Dockerfile).*
 4. Pada tab **Environment Variables**, tambahkan konfigurasi berikut:
    ```env
    APP_NAME=PrintHub

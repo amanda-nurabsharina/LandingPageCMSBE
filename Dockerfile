@@ -1,7 +1,26 @@
+# ==========================================
+# Stage 1: Build Frontend Assets (Vite)
+# ==========================================
+FROM node:22-alpine AS frontend
+
+WORKDIR /app
+
+COPY package.json package-lock.json* ./
+RUN npm install
+
+COPY . .
+RUN npm run build
+
+# ==========================================
+# Stage 2: PHP Application Runtime
+# ==========================================
 FROM php:8.4-cli
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
+# Prevent debconf interactive prompts
+ENV DEBIAN_FRONTEND=noninteractive
+
+# Install system dependencies (hanya dependensi PHP, tanpa nodejs/npm bloated Debian packages)
+RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     curl \
     libpng-dev \
@@ -14,8 +33,6 @@ RUN apt-get update && apt-get install -y \
     libicu-dev \
     zip \
     unzip \
-    nodejs \
-    npm \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install pdo pdo_mysql mysqli mbstring exif pcntl bcmath gd zip curl xml intl \
     && apt-get clean \
@@ -31,25 +48,20 @@ WORKDIR /app
 COPY composer.json composer.lock ./
 RUN composer install --no-dev --optimize-autoloader --no-scripts --ignore-platform-reqs
 
-# Copy package.json and install Node dependencies
-COPY package.json ./
-RUN npm install
-
 # Copy application code
 COPY . .
 
-# Run composer scripts (post-autoload-dump etc.)
+# Copy compiled frontend assets from frontend stage
+COPY --from=frontend /app/public/build ./public/build
+
+# Run composer scripts
 RUN composer dump-autoload --optimize
 
-# Build frontend assets
-RUN npm run build
+# Ensure storage directories exist and set permissions
+RUN mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && chmod -R 775 storage bootstrap/cache
 
-# Create storage symlink and set permissions
-RUN php artisan storage:link || true
-RUN chmod -R 775 storage bootstrap/cache
-RUN mkdir -p storage/app/public storage/framework/cache storage/framework/sessions storage/framework/views storage/logs
-
-# Configure PHP upload limits
+# Configure PHP upload limits & memory
 RUN echo "upload_max_filesize=20M" > /usr/local/etc/php/conf.d/uploads.ini \
     && echo "post_max_size=25M" >> /usr/local/etc/php/conf.d/uploads.ini \
     && echo "memory_limit=256M" >> /usr/local/etc/php/conf.d/uploads.ini
@@ -59,4 +71,3 @@ EXPOSE 80
 
 # Start command
 CMD php wait-for-db.php && php artisan migrate --force && php artisan db:seed --force && php artisan storage:link --force && php artisan serve --host=0.0.0.0 --port=80
-
