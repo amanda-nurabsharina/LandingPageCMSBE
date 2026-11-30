@@ -19,27 +19,19 @@ FROM php:8.4-cli
 # Prevent debconf interactive prompts
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install system dependencies (hanya dependensi PHP, tanpa nodejs/npm bloated Debian packages)
+# Install Composer & Official PHP Extension Installer (hemat RAM & disk)
+COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+
+# Install essential CLI tools & PHP extensions
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     curl \
-    libpng-dev \
-    libjpeg62-turbo-dev \
-    libfreetype6-dev \
-    libonig-dev \
-    libxml2-dev \
-    libzip-dev \
-    libcurl4-openssl-dev \
-    libicu-dev \
     zip \
     unzip \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install pdo pdo_mysql mysqli mbstring exif pcntl bcmath gd zip curl xml intl \
+    && install-php-extensions pdo_mysql gd zip intl bcmath exif pcntl \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
-
-# Install Composer
-COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 # Set working directory
 WORKDIR /app
